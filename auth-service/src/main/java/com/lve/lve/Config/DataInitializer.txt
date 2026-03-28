@@ -1,0 +1,43 @@
+package com.lve.lve.Config;
+
+import com.lve.lve.Models.Compte;
+import com.lve.lve.Repository.CompteRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+import java.util.Optional;
+
+@Component
+public class DataInitializer implements CommandLineRunner {
+
+    private static final Logger logger = LoggerFactory.getLogger(DataInitializer.class);
+
+    @Autowired
+    private CompteRepository compteRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Override
+    public void run(String... args) throws Exception {
+        String adminEmail = "admin@lve.com";
+        String adminPassword = "123";
+
+        Optional<Compte> existingAdmin = compteRepository.findByEmail(adminEmail);
+
+        if (existingAdmin.isEmpty()) {
+            Compte admin = new Compte();
+            admin.setEmail(adminEmail);
+            admin.setPassword(passwordEncoder.encode(adminPassword));
+
+            compteRepository.save(admin);
+            logger.info("Admin account '{}' automatically created with default password.", adminEmail);
+        } else {
+            logger.info("Admin account '{}' already exists. Skipping creation.", adminEmail);
+        }
+    }
+}
